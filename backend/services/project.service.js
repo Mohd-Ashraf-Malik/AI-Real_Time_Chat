@@ -1,7 +1,7 @@
-import mongoose from 'mongoose';
 import projectModel from '../models/project.model.js';
+import mongoose from 'mongoose';
 
-export  const createProject = async ({
+export const createProject = async ({
     name, userId
 }) => {
     if (!name) {
@@ -28,19 +28,21 @@ export  const createProject = async ({
 
 }
 
-export const getAllProjectByUserId = async ({userId}) => {
-    if(!userId){
+
+export const getAllProjectByUserId = async ({ userId }) => {
+    if (!userId) {
         throw new Error('UserId is required')
     }
 
     const allUserProjects = await projectModel.find({
-        users:userId
+        users: userId
     })
 
-    return allUserProjects;
+    return allUserProjects
 }
 
-export const addUsersToProject = async({projectId,users,userId})=>{
+export const addUsersToProject = async ({ projectId, users, userId }) => {
+
     if (!projectId) {
         throw new Error("projectId is required")
     }
@@ -65,12 +67,15 @@ export const addUsersToProject = async({projectId,users,userId})=>{
         throw new Error("Invalid userId")
     }
 
+
     const project = await projectModel.findOne({
         _id: projectId,
         users: userId
     })
 
-    if(!project){
+    console.log(project)
+
+    if (!project) {
         throw new Error("User not belong to this project")
     }
 
@@ -86,9 +91,11 @@ export const addUsersToProject = async({projectId,users,userId})=>{
         new: true
     })
 
-    return updatedProject;
-}
+    return updatedProject
 
+
+
+}
 
 export const getProjectById = async ({ projectId }) => {
     if (!projectId) {
@@ -101,6 +108,30 @@ export const getProjectById = async ({ projectId }) => {
 
     const project = await projectModel.findOne({
         _id: projectId
+    }).populate('users')
+
+    return project;
+}
+
+export const updateFileTree = async ({ projectId, fileTree }) => {
+    if (!projectId) {
+        throw new Error("projectId is required")
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+        throw new Error("Invalid projectId")
+    }
+
+    if (!fileTree) {
+        throw new Error("fileTree is required")
+    }
+
+    const project = await projectModel.findOneAndUpdate({
+        _id: projectId
+    }, {
+        fileTree
+    }, {
+        new: true
     })
 
     return project;

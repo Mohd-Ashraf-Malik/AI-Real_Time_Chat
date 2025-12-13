@@ -15,6 +15,7 @@ export const createUserController = async (req, res) => {
         const user = await userService.createUser(req.body);
 
         const token = await user.generateJWT();
+
         delete user._doc.password;
 
         res.status(201).json({ user, token });
@@ -54,7 +55,6 @@ export const loginController = async (req, res) => {
 
         delete user._doc.password;
 
-
         res.status(200).json({ user, token });
 
 
@@ -92,14 +92,24 @@ export const logoutController = async (req, res) => {
     }
 }
 
-
-export const getAllUserController = async(req,res)=>{
+export const getAllUsersController = async (req, res) => {
     try {
 
-        const loggedInUser = await userModel.findOne({email:req.user.email})
-        const allusers = await userService.getAllUsers({userId: loggedInUser._id})
-        return res.status(200).json({allusers})
-    } catch (error) {
-        
+        const loggedInUser = await userModel.findOne({
+            email: req.user.email
+        })
+
+        const allUsers = await userService.getAllUsers({ userId: loggedInUser._id });
+
+        return res.status(200).json({
+            users: allUsers
+        })
+
+    } catch (err) {
+
+        console.log(err)
+
+        res.status(400).json({ error: err.message })
+
     }
 }
